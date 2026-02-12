@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>goodfindbooks</title>
+</head>
+<body>
+		<h1>goodfindbooks</h1>
+		<p>Welcome to goodfindbooks, your go-to source for book recommendations and reviews. Whether you're looking for the latest bestsellers or hidden gems, we've got you covered. Explore our curated lists, read insightful reviews, and discover your next great read today!</p>
+		<div id="recommendations-section" style="margin-top:2em;">
+			<h2>Recommended Books</h2>
+			<div id="recommendations" style="display: flex; flex-wrap: wrap; gap: 24px;"></div>
+		</div>
+</head>
+<body>
+
+		<div id="book-grid" style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 2em;"></div>
+		<script>
+		fetch('book_collection.json')
+			.then(response => response.json())
+			.then(books => {
+				const grid = document.getElementById('book-grid');
+				// Pick 3 random books for recommendations
+				const shuffled = books.slice().sort(() => 0.5 - Math.random());
+				const recommended = shuffled.slice(0, 3);
+				const recGrid = document.getElementById('recommendations');
+				recommended.forEach(book => {
+					const card = document.createElement('div');
+					card.style.width = '200px';
+					card.style.border = '2px solid #4CAF50';
+					card.style.borderRadius = '8px';
+					card.style.overflow = 'hidden';
+					card.style.background = '#f9fff9';
+					card.style.boxShadow = '0 2px 8px rgba(0,0,0,0.07)';
+					card.style.display = 'flex';
+					card.style.flexDirection = 'column';
+					card.style.alignItems = 'center';
+					card.style.padding = '12px';
+					card.innerHTML = `
+						<img src="${book.cover_url || ''}" alt="${book.title}" style="width: 100%; height: 200px; object-fit: cover; margin-bottom: 10px;" onerror="this.style.display='none'">
+						<h3 style="font-size: 1.05em; margin: 0 0 0.5em 0; text-align: center;">${book.title}</h3>
+						<p style="margin: 0 0 0.3em 0; color: #555; font-size: 0.93em;">${book.authors || 'Unknown Author'}</p>
+					`;
+					recGrid.appendChild(card);
+				});
+
+				// Render all books in the main grid
+				books.forEach(book => {
+					const card = document.createElement('div');
+					card.style.width = '200px';
+					card.style.border = '1px solid #ccc';
+					card.style.borderRadius = '8px';
+					card.style.overflow = 'hidden';
+					card.style.background = '#fff';
+					card.style.boxShadow = '0 2px 8px rgba(0,0,0,0.07)';
+					card.style.display = 'flex';
+					card.style.flexDirection = 'column';
+					card.style.alignItems = 'center';
+					card.style.padding = '12px';
+					card.innerHTML = `
+						<img src="${book.cover_url || ''}" alt="${book.title}" style="width: 100%; height: 260px; object-fit: cover; margin-bottom: 10px;" onerror="this.style.display='none'">
+						<h3 style="font-size: 1.1em; margin: 0 0 0.5em 0; text-align: center;">${book.title}</h3>
+						<p style="margin: 0 0 0.3em 0; color: #555; font-size: 0.95em;">${book.authors || 'Unknown Author'}</p>
+						<p style="margin: 0 0 0.3em 0; color: #888; font-size: 0.9em;">${book.publisher || ''} (${book.publish_date || ''})</p>
+						<p style="margin: 0 0 0.3em 0; color: #222; font-weight: bold;">${book.price ? '$' + book.price.toFixed(2) : ''}</p>
+					`;
+					grid.appendChild(card);
+				});
+			})
+			.catch(err => {
+				document.getElementById('book-grid').innerHTML = '<p style="color:red">Failed to load books.</p>';
+			});
+		</script>
+</body>
+</html>
